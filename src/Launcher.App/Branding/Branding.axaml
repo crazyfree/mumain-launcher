@@ -10,9 +10,9 @@
     -->
 
     <!-- Window text -->
-    <!-- Server name shown as the title. Enter it UPPERCASE for the styled look. -->
-    <x:String x:Key="BrandServerName">SERVER NAME</x:String>
-    <x:String x:Key="BrandSubtitle">LAUNCHER</x:String>
+    <!-- Server name shown as the title. Enter it UPPERCASE for the styled look.
+         The subtitle under it (BrandSubtitle) is translated, in Strings.<language>.axaml. -->
+    <x:String x:Key="BrandServerName">MU CUTO</x:String>
 
     <!-- What shows at the top of the window:
          Text = BrandServerName + BrandSubtitle (above);
@@ -21,45 +21,8 @@
                 contains the title). The window stays draggable in every mode. -->
     <x:String x:Key="BrandTitleMode">Text</x:String>
 
-    <!-- UI text (buttons & status messages).
-         Translate these to ship the launcher in another language; {0},{1}... are
-         filled in at runtime (counts, version, sizes) - keep them in place. -->
-    <x:String x:Key="UiPlay">PLAY</x:String>
-    <x:String x:Key="UiRetry">Retry</x:String>
-    <x:String x:Key="UiStarting">Starting…</x:String>
-    <x:String x:Key="UiCheckingUpdates">Checking for updates…</x:String>
-    <x:String x:Key="UiUpdatingLauncher">Updating launcher…</x:String>
-    <x:String x:Key="UiContactingServer">Contacting update server…</x:String>
-    <x:String x:Key="UiCheckingFiles">Checking files… {0}/{1}</x:String>
-    <x:String x:Key="UiDownloading">Downloading {0}/{1}  ({2} / {3})</x:String>
-    <!-- Appended to UiDownloading once known: speed ({0} = e.g. "5.2 MB") and time left ({0} = e.g. "3 min"). -->
-    <x:String x:Key="UiDownloadSpeed">{0}/s</x:String>
-    <x:String x:Key="UiTimeLeft">{0} left</x:String>
-    <x:String x:Key="UiCleaningUp">Removing old files… {0}/{1}</x:String>
-    <x:String x:Key="UiUpToDate">Up to date — ready to play.</x:String>
-    <x:String x:Key="UiUpdated">Updated to {0} — ready to play.</x:String>
-    <x:String x:Key="UiUpdateError">Could not update. Check your connection and try again.</x:String>
-    <x:String x:Key="UiLaunchError">Could not start the client. On Linux, is Wine installed?</x:String>
-    <x:String x:Key="UiMinimise">Minimise</x:String>
-    <x:String x:Key="UiClose">Close</x:String>
-    <x:String x:Key="UiSettings">Settings</x:String>
-    <x:String x:Key="UiResolution">Resolution</x:String>
-    <x:String x:Key="UiWindowed">Windowed</x:String>
-    <x:String x:Key="UiSound">Sound</x:String>
-    <x:String x:Key="UiMusic">Music</x:String>
-    <x:String x:Key="UiSave">Save</x:String>
-    <x:String x:Key="UiCancel">Cancel</x:String>
-    <x:String x:Key="UiAbout">About</x:String>
-    <x:String x:Key="UiVersion">Version</x:String>
-    <x:String x:Key="UiLicenses">Licenses</x:String>
-    <!-- Client-type chooser (Linux only) -->
-    <x:String x:Key="UiChangeClient">Client version…</x:String>
-    <x:String x:Key="UiClientChoiceTitle">CHOOSE YOUR CLIENT</x:String>
-    <x:String x:Key="UiClientChoiceIntro">Pick how you want to run the game on Linux. You can change this later from the launcher.</x:String>
-    <x:String x:Key="UiClientNative">Native Linux  (recommended)</x:String>
-    <x:String x:Key="UiClientNativeDesc">Runs the native build directly — faster, no Wine needed. Requires libturbojpeg0, libglu1-mesa and libglvnd0.</x:String>
-    <x:String x:Key="UiClientWine">Windows client via Wine</x:String>
-    <x:String x:Key="UiClientWineDesc">Runs the Windows client through Wine. Use this if the native build gives you trouble.</x:String>
+    <!-- UI text (buttons & status messages) lives in Strings.vi.axaml and Strings.en.axaml,
+         one file per language; the player switches between them in the launcher. -->
 
     <!-- Window size (logical pixels; the OS scales for DPI) -->
     <x:Double x:Key="WindowWidth">760</x:Double>
@@ -68,7 +31,7 @@
     <!-- Vertical nudge of the background image, in logical pixels. Negative moves
          the artwork up (e.g. to lift a centred watermark above the bottom panel).
          0 = centred. Tune this after swapping Assets/background.jpg. -->
-    <x:Double x:Key="BackgroundOffsetY">-80</x:Double>
+    <x:Double x:Key="BackgroundOffsetY">-40</x:Double>
 
     <!-- Window frame (borderless window with our own gold frame) -->
     <CornerRadius x:Key="WindowCornerRadius">0</CornerRadius>   <!-- 0 = square corners -->
@@ -77,15 +40,15 @@
 
 
     <!-- Colours (hex is #AARRGGBB - first two digits are opacity).
-         Defaults match the server website: gold #d4af37, text #e0e0e0. -->
-    <Color x:Key="BrandGoldColor">#FFD4AF37</Color>          <!-- primary gold -->
-    <Color x:Key="BrandGoldDarkColor">#FFA68A2D</Color>      <!-- gradient end -->
-    <Color x:Key="BrandGoldHighlightColor">#FFFFD700</Color> <!-- hover / glow -->
+         The gold and navy of the MU Cuto shield. -->
+    <Color x:Key="BrandGoldColor">#FFE6C56F</Color>          <!-- primary gold -->
+    <Color x:Key="BrandGoldDarkColor">#FFA87A22</Color>      <!-- gradient end -->
+    <Color x:Key="BrandGoldHighlightColor">#FFF2D98B</Color> <!-- hover / glow -->
     <Color x:Key="BrandTextColor">#FFE0E0E0</Color>          <!-- status text -->
     <Color x:Key="BrandTextDimColor">#FFB4AA8C</Color>       <!-- subtitle -->
     <Color x:Key="BrandButtonTextColor">#FF1A1408</Color>    <!-- text on the gold PLAY button -->
-    <Color x:Key="BrandPanelColor">#F2141414</Color>         <!-- bottom panel (0.95 opacity; hides art behind it) -->
-    <Color x:Key="BrandWindowColor">#FF0A0A0A</Color>        <!-- behind the background image -->
+    <Color x:Key="BrandPanelColor">#F20D1722</Color>         <!-- bottom panel (0.95 opacity; hides art behind it) -->
+    <Color x:Key="BrandWindowColor">#FF0B1420</Color>        <!-- behind the background image -->
     <Color x:Key="BrandArtDimColor">#40000000</Color>        <!-- overall dim over the art (0x40 = ~25%); #00000000 = none -->
 
     <!-- Brushes derived from the colours above (usually no need to edit) -->

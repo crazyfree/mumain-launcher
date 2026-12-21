@@ -179,7 +179,7 @@
                         </Panel>
                     </Border>
 
-                    <!-- Settings (gear) and About (i): top-left, same level as the caption buttons. -->
+                    <!-- Settings (gear), About (i) and the language: top-left, same level as the caption buttons. -->
                     <StackPanel Orientation="Horizontal" Spacing="2"
                                 HorizontalAlignment="Left" VerticalAlignment="Top"
                                 Margin="8,6,0,0">
@@ -195,6 +195,13 @@
                                 <Path Fill="{DynamicResource BrandGoldBrush}"
                                       Data="M6.25,6 h1.5 v4.5 h-1.5 Z M6.25,3.3 h1.5 v1.5 h-1.5 Z" />
                             </Panel>
+                        </Button>
+                        <!-- Language: shows the code of the language it switches to (EN / VI). -->
+                        <Button Classes="caption" Command="{Binding SwitchLanguageCommand}"
+                                ToolTip.Tip="{DynamicResource UiLanguageTip}">
+                            <TextBlock Text="{DynamicResource UiLanguageSwitch}"
+                                       Foreground="{DynamicResource BrandGoldBrush}"
+                                       FontSize="12" FontWeight="Bold" LetterSpacing="1" />
                         </Button>
                     </StackPanel>
 

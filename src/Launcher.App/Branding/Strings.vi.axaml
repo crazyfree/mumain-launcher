@@ -1,0 +1,49 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      Vietnamese UI text. The launcher loads one Strings.<language>.axaml at a time and swaps it when the
+      player switches the language (the button next to Settings). Every file has the same keys;
+      {0}, {1}… are filled in at runtime (counts, version, sizes) - keep them in place.
+      UiLanguageSwitch is the button's label: the code of the language it switches to.
+    -->
+
+    <x:String x:Key="BrandSubtitle">TRÌNH KHỞI CHẠY</x:String>
+    <x:String x:Key="UiLanguageSwitch">EN</x:String>
+    <x:String x:Key="UiLanguageTip">Switch to English</x:String>
+    <x:String x:Key="UiPlay">VÀO GAME</x:String>
+    <x:String x:Key="UiRetry">Thử lại</x:String>
+    <x:String x:Key="UiStarting">Đang khởi động…</x:String>
+    <x:String x:Key="UiCheckingUpdates">Đang kiểm tra cập nhật…</x:String>
+    <x:String x:Key="UiUpdatingLauncher">Đang cập nhật trình khởi chạy…</x:String>
+    <x:String x:Key="UiContactingServer">Đang kết nối máy chủ cập nhật…</x:String>
+    <x:String x:Key="UiCheckingFiles">Đang kiểm tra tệp… {0}/{1}</x:String>
+    <x:String x:Key="UiDownloading">Đang tải {0}/{1}  ({2} / {3})</x:String>
+    <x:String x:Key="UiDownloadSpeed">{0}/s</x:String>
+    <x:String x:Key="UiTimeLeft">còn {0}</x:String>
+    <x:String x:Key="UiCleaningUp">Đang xóa tệp cũ… {0}/{1}</x:String>
+    <x:String x:Key="UiUpToDate">Đã là bản mới nhất — sẵn sàng vào game.</x:String>
+    <x:String x:Key="UiUpdated">Đã cập nhật lên {0} — sẵn sàng vào game.</x:String>
+    <x:String x:Key="UiUpdateError">Không cập nhật được. Hãy kiểm tra kết nối mạng và thử lại.</x:String>
+    <x:String x:Key="UiLaunchError">Không mở được game. Trên Linux, bạn đã cài Wine chưa?</x:String>
+    <x:String x:Key="UiMinimise">Thu nhỏ</x:String>
+    <x:String x:Key="UiClose">Đóng</x:String>
+    <x:String x:Key="UiSettings">Cài đặt</x:String>
+    <x:String x:Key="UiResolution">Độ phân giải</x:String>
+    <x:String x:Key="UiWindowed">Chế độ cửa sổ</x:String>
+    <x:String x:Key="UiSound">Âm thanh</x:String>
+    <x:String x:Key="UiMusic">Nhạc nền</x:String>
+    <x:String x:Key="UiSave">Lưu</x:String>
+    <x:String x:Key="UiCancel">Hủy</x:String>
+    <x:String x:Key="UiAbout">Giới thiệu</x:String>
+    <x:String x:Key="UiVersion">Phiên bản</x:String>
+    <x:String x:Key="UiLicenses">Giấy phép</x:String>
+    <x:String x:Key="UiChangeClient">Phiên bản game…</x:String>
+    <x:String x:Key="UiClientChoiceTitle">CHỌN PHIÊN BẢN GAME</x:String>
+    <x:String x:Key="UiClientChoiceIntro">Chọn cách chạy game trên Linux. Bạn có thể đổi lại sau trong trình khởi chạy.</x:String>
+    <x:String x:Key="UiClientNative">Linux gốc  (khuyên dùng)</x:String>
+    <x:String x:Key="UiClientNativeDesc">Chạy bản dành cho Linux — nhanh hơn, không cần Wine. Cần libturbojpeg0, libglu1-mesa và libglvnd0.</x:String>
+    <x:String x:Key="UiClientWine">Bản Windows qua Wine</x:String>
+    <x:String x:Key="UiClientWineDesc">Chạy bản Windows bằng Wine. Dùng khi bản Linux gốc gặp lỗi.</x:String>
+
+</ResourceDictionary>

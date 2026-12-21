@@ -9,8 +9,8 @@ namespace Launcher.App.ViewModels;
 /// Drives the launcher window: runs the update on open, maps progress to the
 /// status text and progress bar, and starts the client when the user clicks Play.
 /// Holds no update logic of its own - it delegates to <see cref="ClientUpdater"/>.
-/// User-facing text comes from the branding resources (see Branding.axaml), so it
-/// is translatable per build.
+/// User-facing text comes from the language resources (Strings.&lt;language&gt;.axaml),
+/// which the player switches at runtime with <see cref="SwitchLanguageCommand"/>.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design", "CA1001:Types that own disposable fields should be disposable",
@@ -25,12 +25,15 @@ public sealed class MainWindowViewModel : ViewModelBase
     private readonly ClientConfig _clientConfig;
     private readonly Action _closeWindow;
     private readonly Action _restart;
+    private readonly Action<string> _applyLanguage;
     private readonly CancellationTokenSource _cancellation = new();
 
     private ClientUpdater? _updater;
     private ClientLauncher? _launcher;
     private TaskCompletionSource? _clientChoicePending;
 
+    private string _language;
+    private Func<string> _status = () => Text("UiStarting", "Starting…");
     private string _statusText = Text("UiStarting", "Starting…");
     private double _progressValue;
     private bool _isProgressIndeterminate = true;
@@ -50,6 +53,8 @@ public sealed class MainWindowViewModel : ViewModelBase
     /// <param name="clientConfig">The client's config.ini, edited by the settings panel.</param>
     /// <param name="launcherVersion">Launcher version shown in the About panel.</param>
     /// <param name="closeWindow">Closes the launcher after the client starts.</param>
+    /// <param name="language">The UI language the launcher starts in.</param>
+    /// <param name="applyLanguage">Shows the UI in another language and keeps the choice.</param>
     /// <param name="restart">Restarts the launcher after it updated itself.</param>
     public MainWindowViewModel(
         Func<ClientProfile, ClientUpdater> updaterFactory,
@@ -60,6 +65,8 @@ public sealed class MainWindowViewModel : ViewModelBase
         ClientConfig clientConfig,
         string launcherVersion,
         Action closeWindow,
+        string language,
+        Action<string> applyLanguage,
         Action restart)
     {
         _updaterFactory = updaterFactory;
@@ -70,6 +77,9 @@ public sealed class MainWindowViewModel : ViewModelBase
         _clientConfig = clientConfig;
         _closeWindow = closeWindow;
         _restart = restart;
+        _language = LauncherLanguage.Normalize(language);
+        _applyLanguage = applyLanguage;
+        SwitchLanguageCommand = new RelayCommand(SwitchLanguage);
         PlayCommand = new RelayCommand(Play, () => CanPlay);
         RetryCommand = new RelayCommand(() => _ = RunUpdateAsync(), () => CanRetry);
         Settings = new SettingsViewModel(clientConfig, () => IsSettingsOpen = false);
@@ -87,6 +97,9 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     /// <summary>Runs the update again after a failure.</summary>
     public RelayCommand RetryCommand { get; }
+
+    /// <summary>Switches the UI between Vietnamese and English (the language button).</summary>
+    public RelayCommand SwitchLanguageCommand { get; }
 
     /// <summary>Opens the settings panel (gear icon).</summary>
     public RelayCommand OpenSettingsCommand { get; }
@@ -288,12 +301,12 @@ public sealed class MainWindowViewModel : ViewModelBase
         CanPlay = false;
         CanRetry = false;
         IsProgressIndeterminate = true;
-        StatusText = Text("UiCheckingUpdates", "Checking for updates…");
+        SetStatus(() => Text("UiCheckingUpdates", "Checking for updates…"));
 
         var progress = new Progress<UpdateProgress>(OnProgress);
         try
         {
-            StatusText = Text("UiUpdatingLauncher", "Updating launcher…");
+            SetStatus(() => Text("UiUpdatingLauncher", "Updating launcher…"));
             if (await _selfUpdater.TryUpdateAsync(_cancellation.Token))
             {
                 _restart();
@@ -306,9 +319,9 @@ public sealed class MainWindowViewModel : ViewModelBase
             _clientConfig.ApplyAfterUpdate();
             IsProgressIndeterminate = false;
             ProgressValue = 100;
-            StatusText = result.WasUpToDate
+            SetStatus(() => result.WasUpToDate
                 ? Text("UiUpToDate", "Up to date — ready to play.")
-                : Format("UiUpdated", "Updated to {0} — ready to play.", result.Version);
+                : Format("UiUpdated", "Updated to {0} — ready to play.", result.Version));
             CanPlay = true;
         }
         catch (OperationCanceledException)
@@ -318,7 +331,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         catch (UpdateException)
         {
             IsProgressIndeterminate = false;
-            StatusText = Text("UiUpdateError", "Could not update. Check your connection and try again.");
+            SetStatus(() => Text("UiUpdateError", "Could not update. Check your connection and try again."));
             CanRetry = true;
         }
     }
@@ -330,13 +343,13 @@ public sealed class MainWindowViewModel : ViewModelBase
         {
             case UpdatePhase.FetchingManifest:
                 IsProgressIndeterminate = true;
-                StatusText = Text("UiContactingServer", "Contacting update server…");
+                SetStatus(() => Text("UiContactingServer", "Contacting update server…"));
                 break;
 
             case UpdatePhase.CheckingFiles:
                 IsProgressIndeterminate = true;
-                StatusText = Format("UiCheckingFiles", "Checking files… {0}/{1}",
-                    progress.FilesCompleted, progress.FilesTotal);
+                SetStatus(() => Format("UiCheckingFiles", "Checking files… {0}/{1}",
+                    progress.FilesCompleted, progress.FilesTotal));
                 break;
 
             case UpdatePhase.Downloading:
@@ -344,17 +357,17 @@ public sealed class MainWindowViewModel : ViewModelBase
                 ProgressValue = progress.BytesTotal == 0
                     ? 0
                     : (double)progress.BytesCompleted / progress.BytesTotal * 100;
-                StatusText = Format("UiDownloading", "Downloading {0}/{1}  ({2} / {3})",
+                SetStatus(() => Format("UiDownloading", "Downloading {0}/{1}  ({2} / {3})",
                     progress.FilesCompleted, progress.FilesTotal,
                     ByteSizeFormatter.Format(progress.BytesCompleted),
                     ByteSizeFormatter.Format(progress.BytesTotal))
-                    + DownloadRateSuffix(progress);
+                    + DownloadRateSuffix(progress));
                 break;
 
             case UpdatePhase.CleaningUp:
                 IsProgressIndeterminate = true;
-                StatusText = Format("UiCleaningUp", "Removing old files… {0}/{1}",
-                    progress.FilesCompleted + 1, progress.FilesTotal);
+                SetStatus(() => Format("UiCleaningUp", "Removing old files… {0}/{1}",
+                    progress.FilesCompleted + 1, progress.FilesTotal));
                 break;
 
             case UpdatePhase.Completed:
@@ -410,11 +423,29 @@ public sealed class MainWindowViewModel : ViewModelBase
         }
         catch (ClientLaunchException)
         {
-            StatusText = Text("UiLaunchError", "Could not start the client. On Linux, is Wine installed?");
+            SetStatus(() => Text("UiLaunchError", "Could not start the client. On Linux, is Wine installed?"));
         }
     }
 
-    /// <summary>Reads a UI string from the branding resources, falling back to English.</summary>
+    /// <summary>
+    /// Shows a status line, kept as the way to build it, so a language switch can
+    /// show the same status in the new language.
+    /// </summary>
+    private void SetStatus(Func<string> status)
+    {
+        _status = status;
+        StatusText = status();
+    }
+
+    /// <summary>Switches to the other language and shows the status line in it.</summary>
+    private void SwitchLanguage()
+    {
+        _language = LauncherLanguage.Other(_language);
+        _applyLanguage(_language);
+        StatusText = _status();
+    }
+
+    /// <summary>Reads a UI string from the language resources, falling back to English.</summary>
     private static string Text(string key, string fallback) =>
         Application.Current is { } app && app.TryGetResource(key, null, out var value) && value is string s
             ? s
