@@ -6,6 +6,8 @@ namespace Launcher.Core;
 /// Build-time configuration baked into the launcher. The launcher is built per
 /// server, so these values are constants; set <see cref="ManifestUrl"/> and
 /// <see cref="LauncherManifestUrl"/> to the real patch host before building.
+/// MU Cuto's release workflow (MuOnlineClient, launcher-release.yml) replaces
+/// <c>https://patch.example.com</c> with the patch folder of its download bucket.
 /// </summary>
 public static class LauncherConfig
 {
@@ -40,7 +42,12 @@ public static class LauncherConfig
     /// screenshots, inside the OS per-user data folder (<c>%APPDATA%</c>,
     /// <c>~/.local/share</c> or the Wine prefix). Set it per server, like the URLs above.
     /// </summary>
-    public const string UserFolderName = "MuMain";
+    /// <remarks>
+    /// MU Cuto: <c>MuMain\MuCuto</c>, the folder the client picks by itself for the
+    /// <c>[Client] Name=MuCuto</c> of its config.ini.template (SDL's preference path
+    /// MuMain/MuCuto), so players who started the game before the launcher keep their settings.
+    /// </remarks>
+    public static readonly string UserFolderName = Path.Combine("MuMain", "MuCuto");
 
     /// <summary>
     /// Directory that holds the client files. The launcher lives in the client

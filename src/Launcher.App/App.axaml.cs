@@ -1,7 +1,9 @@
 using System.Net.Http;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Markup.Xaml.Styling;
 using Launcher.App.ViewModels;
 using Launcher.Core;
 using Launcher.Core.SelfUpdate;
@@ -18,6 +20,32 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+    }
+
+    /// <summary>
+    /// Shows the UI in <paramref name="language"/> (<see cref="LauncherLanguage"/>) by
+    /// replacing the merged Strings.&lt;language&gt;.axaml; every DynamicResource text
+    /// follows at once.
+    /// </summary>
+    /// <param name="language">The language code, e.g. <c>vi</c> or <c>en</c>.</param>
+    public void SetLanguage(string language)
+    {
+        var code = LauncherLanguage.Normalize(language);
+        var strings = (IResourceProvider)AvaloniaXamlLoader.Load(new Uri($"avares://Launcher.App/Branding/Strings.{code}.axaml"));
+        var merged = Resources.MergedDictionaries;
+        var current = merged.OfType<ResourceInclude>().FirstOrDefault(IsStrings)
+            ?? (IResourceProvider?)merged.OfType<ResourceDictionary>().FirstOrDefault(d => d.ContainsKey("UiLanguageSwitch"));
+        if (current is not null)
+        {
+            merged[merged.IndexOf(current)] = strings;
+        }
+        else
+        {
+            merged.Add(strings);
+        }
+
+        static bool IsStrings(ResourceInclude include) =>
+            include.Source?.OriginalString.Contains("/Strings.", StringComparison.Ordinal) == true;
     }
 
     /// <summary>Creates the main window once Avalonia is ready.</summary>
@@ -69,16 +97,43 @@ public partial class App : Application
             UserFolderEnvironment.Current(),
             LauncherConfig.UserFolderName).LocalPath);
 
+        // The player's language, kept next to the launcher; Vietnamese until they switch.
+        var language = LauncherLanguage.Normalize(LinuxLaunchConfig.Load(clientDirectory).Language);
+        ((App)Current!).SetLanguage(language);
+
         var window = new MainWindow();
         var viewModel = new MainWindowViewModel(
             updaterFactory, launcherFactory, clientModeStore, isWindows,
             selfUpdater, clientConfig,
             LauncherConfig.CurrentLauncherVersion,
             window.Close,
+            language,
+            code =>
+            {
+                ((App)Current!).SetLanguage(code);
+                SaveLanguage(clientDirectory, code);
+            },
             () => LauncherRestart.RestartTo(LauncherConfig.CurrentExecutablePath));
         window.DataContext = viewModel;
         window.Opened += async (_, _) => await viewModel.StartAsync();
         window.Closing += (_, _) => viewModel.Cancel();
         return window;
+    }
+
+    /// <summary>
+    /// Keeps the player's language in launcher.local.json, with the file's other
+    /// settings. A folder the player can't write to only costs the choice: the
+    /// launcher starts in the default language again.
+    /// </summary>
+    private static void SaveLanguage(string clientDirectory, string language)
+    {
+        try
+        {
+            LinuxLaunchConfig.Load(clientDirectory).WithLanguage(language).Save(clientDirectory);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            System.Diagnostics.Trace.TraceWarning($"Could not save the launcher language: {exception.Message}");
+        }
     }
 }

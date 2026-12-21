@@ -5,7 +5,8 @@ namespace Launcher.Core;
 
 /// <summary>
 /// Per-player, per-machine launch settings read from <c>launcher.local.json</c>
-/// next to the launcher (Linux only). Everything is optional: when the file is
+/// next to the launcher: the UI language on every platform, and on Linux how the
+/// client is started. Everything is optional: when the file is
 /// absent the client is started with <c>wine</c> and whatever <c>WINEPREFIX</c>
 /// the launcher inherited from its environment. The file is local to the player
 /// and is never part of a manifest, so the updater never touches it.
@@ -41,6 +42,16 @@ public sealed record LinuxLaunchConfig
 
     /// <summary>Wine prefix to run in. When null, the inherited / default prefix is used.</summary>
     public string? WinePrefix { get; init; }
+
+    /// <summary>
+    /// The launcher's UI language (<see cref="LauncherLanguage"/>). Null means the
+    /// player has not switched it, so the launcher starts in <see cref="LauncherLanguage.Default"/>.
+    /// </summary>
+    public string? Language { get; init; }
+
+    /// <summary>This config with the UI language set to <paramref name="language"/>, all else kept.</summary>
+    /// <param name="language">The language code.</param>
+    public LinuxLaunchConfig WithLanguage(string language) => this with { Language = LauncherLanguage.Normalize(language) };
 
     /// <summary>Reads launcher.local.json; a missing or malformed file gives the defaults.</summary>
     public static LinuxLaunchConfig Load(string clientDirectory)

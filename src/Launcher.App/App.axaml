@@ -3,8 +3,9 @@
              x:Class="Launcher.App.App"
              RequestedThemeVariant="Dark">
 
-    <!-- Application-wide resources: the Fluent dark theme plus the branding values
-         (colours, texts, sizes) from Branding/Branding.axaml. -->
+    <!-- Application-wide resources: the Fluent dark theme, the branding values
+         (colours, sizes) from Branding/Branding.axaml and the UI text of one language,
+         Branding/Strings.<language>.axaml, which App.SetLanguage swaps at runtime. -->
 
     <Application.Styles>
         <FluentTheme />
@@ -14,6 +15,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Launcher.App/Branding/Branding.axaml" />
+                <ResourceInclude Source="avares://Launcher.App/Branding/Strings.vi.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

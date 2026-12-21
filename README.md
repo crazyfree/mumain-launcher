@@ -12,6 +12,15 @@ HTTP(S), then starts the client.
 appears only there). Everything you see — colours, background, name, size — is
 configurable; see [Branding](docs/branding.md).*
 
+## MU Cuto
+
+This fork is the launcher of the MU Cuto server: its name, colours, artwork and
+patch host, a Vietnamese UI with a switch to English (see
+[Branding → Language](docs/branding.md#language-ui-text)), and the player folder
+`%APPDATA%\MuMain\MuCuto` that the client already used. It is built and released
+by the `Launcher Release` workflow of the MU Cuto client repository
+(`crazyfree/MuOnlineClient`), which also publishes the client's patch files.
+
 ## How updating works
 
 1. The launcher downloads a **manifest** (`version.json`) from the patch server.

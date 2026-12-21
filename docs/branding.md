@@ -135,22 +135,14 @@ can misbehave under Wine, so it needs a build to verify.
 
 ## Language (UI text)
 
-All button labels and status messages live in `Branding.axaml` as `Ui*` strings
-(default English). Translate them to ship the launcher in another language. The
-`{0}`, `{1}`… placeholders are filled at runtime (counts, version, sizes) — keep
-them in place. Example (Polish):
-
-```xml
-<x:String x:Key="UiPlay">GRAJ</x:String>
-<x:String x:Key="UiRetry">Ponów</x:String>
-<x:String x:Key="UiDownloading">Pobieranie {0}/{1}  ({2} / {3})</x:String>
-<x:String x:Key="UiDownloadSpeed">{0}/s</x:String>
-<x:String x:Key="UiTimeLeft">zostało {0}</x:String>
-<x:String x:Key="UiCleaningUp">Usuwanie starych plików… {0}/{1}</x:String>
-```
-
-The whole UI then renders in one consistent language; this is build-time, not a
-runtime switch.
+All button labels, status messages and the subtitle live in one file per language:
+`Branding/Strings.vi.axaml` (Vietnamese, the default) and `Branding/Strings.en.axaml`
+(English). The launcher loads one of them and swaps it at runtime when the player
+clicks the language button (top-left, next to Settings and About); the choice is
+kept in `launcher.local.json` next to the launcher, and the default is
+`LauncherLanguage.Default`. Every file has the same keys; the `{0}`, `{1}`…
+placeholders are filled at runtime (counts, version, sizes) — keep them in place.
+`UiLanguageSwitch` is the button's label: the code of the language it switches to.
 
 ## Build after changing
 
