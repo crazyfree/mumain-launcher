@@ -14,62 +14,107 @@
         TransparencyLevelHint="Transparent"
         WindowStartupLocation="CenterScreen">
 
-    <!-- The launcher window: background art and title on top, status line, progress
-         bar and buttons at the bottom, plus the settings, About and client-choice
-         overlays. Bound to MainWindowViewModel; colours and texts come from
+    <!-- The launcher window: the art over the whole window, the title on its left, the
+         status line, progress bar and PLAY at the bottom, plus the settings, About and
+         client-choice overlays. Bound to MainWindowViewModel; colours and texts come from
          Branding/Branding.axaml. -->
 
     <Window.Styles>
-        <!-- Progress bar in brand gold over a dark track. -->
-        <Style Selector="ProgressBar">
-            <Setter Property="Foreground" Value="{DynamicResource BrandAccentBrush}" />
-            <Setter Property="Background" Value="#55000000" />
-            <Setter Property="Height" Value="14" />
-            <Setter Property="MinHeight" Value="14" />
-            <Setter Property="CornerRadius" Value="7" />
+        <Style Selector="Window">
+            <Setter Property="FontFamily" Value="{DynamicResource BrandTextFont}" />
         </Style>
 
-        <!-- PLAY button: gold gradient, dark label. -->
+        <!-- Progress bar: a slim gold line over a dark track. -->
+        <Style Selector="ProgressBar">
+            <Setter Property="Foreground" Value="{DynamicResource BrandProgressBrush}" />
+            <Setter Property="Background" Value="#33FFFFFF" />
+            <Setter Property="Height" Value="6" />
+            <Setter Property="MinHeight" Value="6" />
+            <Setter Property="CornerRadius" Value="3" />
+        </Style>
+
+        <!-- PLAY button: gold plate with a light inner line and a glow; dark label. "small" is the
+             same plate for the dialogs. -->
         <Style Selector="Button.play">
             <Setter Property="Background" Value="{DynamicResource BrandAccentBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource BrandButtonTextBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource BrandTextFont}" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="LetterSpacing" Value="1.5" />
             <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="24,10" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Plate" Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            BoxShadow="0 0 26 0 #59E6C56F">
+                        <Border Margin="3" BorderBrush="#73FFFFFF" BorderThickness="1" CornerRadius="4">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              Padding="{TemplateBinding Padding}"
+                                              HorizontalContentAlignment="Center"
+                                              VerticalContentAlignment="Center" />
+                        </Border>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
         </Style>
-        <Style Selector="Button.play:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource BrandGoldHighlightBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource BrandButtonTextBrush}" />
+        <Style Selector="Button.play.small">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="LetterSpacing" Value="0" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="22,0" />
         </Style>
-        <Style Selector="Button.play:disabled /template/ ContentPresenter">
-            <Setter Property="Background" Value="#55A68A2D" />
-            <Setter Property="Foreground" Value="#88E0E0E0" />
+        <Style Selector="Button.play.small /template/ Border#Plate">
+            <Setter Property="BoxShadow" Value="0 0 0 0 #00000000" />
+        </Style>
+        <Style Selector="Button.play:pointerover /template/ Border#Plate">
+            <Setter Property="Background" Value="{DynamicResource BrandAccentHoverBrush}" />
+        </Style>
+        <Style Selector="Button.play:not(.small):pointerover /template/ Border#Plate">
+            <Setter Property="BoxShadow" Value="0 0 38 4 #80E6C56F" />
+        </Style>
+        <Style Selector="Button.play:pressed /template/ Border#Plate">
+            <Setter Property="RenderTransform" Value="translateY(1px)" />
+        </Style>
+        <Style Selector="Button.play:disabled">
+            <Setter Property="Foreground" Value="#80E0E0E0" />
+        </Style>
+        <Style Selector="Button.play:disabled /template/ Border#Plate">
+            <Setter Property="Background" Value="#40A68A2D" />
+            <Setter Property="BoxShadow" Value="0 0 0 0 #00000000" />
         </Style>
 
-        <!-- Retry button: ghost outline in gold. -->
+        <!-- Ghost button: gold outline (Cancel, Close, Licenses). -->
         <Style Selector="Button.ghost">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrandGoldBrush}" />
-            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrandHairlineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Foreground" Value="{DynamicResource BrandGoldBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="22,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#22D4AF37" />
+            <Setter Property="Background" Value="#22E6C56F" />
             <Setter Property="BorderBrush" Value="{DynamicResource BrandGoldBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource BrandGoldHighlightBrush}" />
         </Style>
 
-        <!-- Link button: borderless dim text (the bottom-left "change client" action). -->
+        <!-- Link button: borderless dim text (the "change client" action). -->
         <Style Selector="Button.link">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Foreground" Value="{DynamicResource BrandTextDimBrush}" />
-            <Setter Property="Padding" Value="4,8" />
+            <Setter Property="Padding" Value="0" />
             <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="Button.link:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
@@ -78,22 +123,24 @@
 
         <!-- Choice card: full-width option button in the client-type chooser. -->
         <Style Selector="Button.choice">
-            <Setter Property="Background" Value="#22D4AF37" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BrandGoldBrush}" />
+            <Setter Property="Background" Value="#14E6C56F" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrandHairlineBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
             <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="Padding" Value="18,14" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="Button.choice:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#44D4AF37" />
+            <Setter Property="Background" Value="#2EE6C56F" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrandGoldBrush}" />
         </Style>
 
-        <!-- Window caption buttons (minimise / close) drawn in gold. -->
+        <!-- Buttons of the top bar (settings, about, language, minimise, close). -->
         <Style Selector="Button.caption">
             <Setter Property="Width" Value="40" />
-            <Setter Property="Height" Value="30" />
+            <Setter Property="Height" Value="34" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -102,10 +149,104 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
         <Style Selector="Button.caption:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#33D4AF37" />
+            <Setter Property="Background" Value="#33E6C56F" />
         </Style>
         <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#66C0392B" />
+            <Setter Property="Background" Value="#99C0392B" />
+        </Style>
+
+        <!-- Dialogs over the window (settings, about, licenses, client choice). -->
+        <Style Selector="Border.shade">
+            <Setter Property="Background" Value="#C0050B12" />
+            <Setter Property="CornerRadius" Value="{DynamicResource WindowCornerRadius}" />
+        </Style>
+        <Style Selector="Border.dialog">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource BrandPanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrandHairlineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="36,30" />
+            <Setter Property="BoxShadow" Value="0 18 60 0 #A0000000" />
+        </Style>
+        <Style Selector="TextBlock.dialogTitle">
+            <Setter Property="Foreground" Value="{DynamicResource BrandGoldBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource BrandTitleFont}" />
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.field">
+            <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Slider">
+            <Setter Property="Foreground" Value="{DynamicResource BrandGoldBrush}" />
+        </Style>
+
+        <!-- The two lines under the title (BrandSubtitle, BrandSlogan) take turns in the same
+             place, about 5 seconds each: one fades out, then the other fades in. The line height leaves room for stacked accents (Ễ). -->
+        <Style Selector="TextBlock.tagline">
+            <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="3" />
+            <Setter Property="LineHeight" Value="28" />
+        </Style>
+        <Style Selector="TextBlock.tagline.first">
+            <Style.Animations>
+                <Animation Duration="0:0:10" IterationCount="INFINITE">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                    <KeyFrame Cue="44%">
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                    <KeyFrame Cue="47%">
+                        <Setter Property="Opacity" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="97%">
+                        <Setter Property="Opacity" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="TextBlock.tagline.second">
+            <Style.Animations>
+                <Animation Duration="0:0:10" IterationCount="INFINITE">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="47%">
+                        <Setter Property="Opacity" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="50%">
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                    <KeyFrame Cue="94%">
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                    <KeyFrame Cue="97%">
+                        <Setter Property="Opacity" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <!-- Status line; turns red when the update failed. -->
+        <Style Selector="TextBlock.status">
+            <Setter Property="Foreground" Value="{DynamicResource BrandTextBrush}" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style Selector="TextBlock.status.failed">
+            <Setter Property="Foreground" Value="{DynamicResource BrandErrorBrush}" />
         </Style>
 
         <!-- Licenses list: dim paragraphs, gold headings. -->
@@ -122,172 +263,165 @@
         </Style>
     </Window.Styles>
 
-    <!-- Rounded gold frame; clips the artwork to the corners. -->
     <Panel>
-        <!-- Background + content; clipped so the artwork can't spill outward. -->
+        <!-- Background + content; clipped to the window's rounded corners. -->
         <Border CornerRadius="{DynamicResource WindowCornerRadius}"
                 Background="{DynamicResource BrandWindowBrush}"
                 ClipToBounds="True">
-            <Panel ClipToBounds="True">
-            <!-- Background art (swap Assets/background.jpg to rebrand).
-                 Nudged vertically by BackgroundOffsetY; any strip left uncovered
-                 at the bottom sits behind the opaque panel. -->
-            <Image Source="avares://Launcher.App/Assets/background.jpg" Stretch="UniformToFill">
-                <Image.RenderTransform>
-                    <TranslateTransform Y="{DynamicResource BackgroundOffsetY}" />
-                </Image.RenderTransform>
-            </Image>
+            <Panel>
+                <!-- Background art (swap Assets/background.jpg to rebrand), nudged vertically by
+                     BackgroundOffsetY, with the shades that keep the text on it readable. -->
+                <Image Source="avares://Launcher.App/Assets/background.jpg" Stretch="UniformToFill">
+                    <Image.RenderTransform>
+                        <TranslateTransform Y="{DynamicResource BackgroundOffsetY}" />
+                    </Image.RenderTransform>
+                </Image>
+                <Border Background="{DynamicResource BrandArtDimBrush}" />
+                <Border Background="{DynamicResource BrandLeftScrimBrush}" />
+                <Border Background="{DynamicResource BrandBottomScrimBrush}"
+                        Height="250" VerticalAlignment="Bottom" />
 
-            <!-- Light overall dim so the artwork isn't too loud (BrandArtDimColor). -->
-            <Border Background="{DynamicResource BrandArtDimBrush}" />
+                <!-- Drag handle: everything above the bottom row; the buttons lie on top of it. -->
+                <Border Background="Transparent" Margin="0,0,0,130" PointerPressed="OnTitleBarPressed" />
 
-            <Grid RowDefinitions="Auto,*,Auto">
-
-                <!-- Title bar (drag handle). Content depends on BrandTitleMode:
-                     Text = name + subtitle, Logo = Assets/logo.png, None = bare
-                     background. All three stay in the XAML; visibility is bound, so
-                     switching modes is a one-line branding change, not surgery.
-                     The overlays are non-hit-test so the whole strip stays draggable. -->
-                <Panel Grid.Row="0">
-                    <Border Name="TitleBar" Background="Transparent" MinHeight="64"
-                            PointerPressed="OnTitleBarPressed">
-                        <Panel>
-                            <Border Background="{DynamicResource BrandTitleScrimBrush}"
-                                    IsVisible="{Binding ShowTitleArea}" IsHitTestVisible="False" />
-
-                            <StackPanel IsVisible="{Binding ShowTextTitle}" IsHitTestVisible="False"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                                        Margin="0,52,0,30" Spacing="2">
-                                <TextBlock Text="{DynamicResource BrandServerName}"
-                                           Foreground="{DynamicResource BrandGoldBrush}"
-                                           FontSize="34" FontWeight="Bold" LetterSpacing="6"
-                                           HorizontalAlignment="Center">
-                                    <TextBlock.Effect>
-                                        <DropShadowEffect Color="#FF000000" BlurRadius="10" OffsetX="0" OffsetY="1" />
-                                    </TextBlock.Effect>
-                                </TextBlock>
-                                <TextBlock Text="{DynamicResource BrandSubtitle}"
-                                           Foreground="{DynamicResource BrandTextDimBrush}"
-                                           FontSize="14" LetterSpacing="5"
-                                           HorizontalAlignment="Center" />
-                            </StackPanel>
-
-                            <Image IsVisible="{Binding ShowLogo}" IsHitTestVisible="False"
-                                   Source="avares://Launcher.App/Assets/logo.png"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   Margin="0,44,0,26" MaxHeight="84" Stretch="Uniform" />
-                        </Panel>
-                    </Border>
-
-                    <!-- Settings (gear), About (i) and the language: top-left, same level as the caption buttons. -->
-                    <StackPanel Orientation="Horizontal" Spacing="2"
-                                HorizontalAlignment="Left" VerticalAlignment="Top"
-                                Margin="8,6,0,0">
-                        <Button Classes="caption" Command="{Binding OpenSettingsCommand}"
-                                ToolTip.Tip="{DynamicResource UiSettings}">
-                            <Path Fill="{DynamicResource BrandGoldBrush}" Width="13" Height="13" Stretch="Uniform"
-                                  Data="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87c-0.12,0.21-0.08,0.47,0.12,0.61l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
-                        </Button>
-                        <Button Classes="caption" Command="{Binding OpenAboutCommand}"
-                                ToolTip.Tip="{DynamicResource UiAbout}">
-                            <Panel Width="14" Height="14">
-                                <Ellipse Stroke="{DynamicResource BrandGoldBrush}" StrokeThickness="1.4" />
-                                <Path Fill="{DynamicResource BrandGoldBrush}"
-                                      Data="M6.25,6 h1.5 v4.5 h-1.5 Z M6.25,3.3 h1.5 v1.5 h-1.5 Z" />
+                <!-- Title, on the empty left side of the art. Depends on BrandTitleMode: Text = crest,
+                     name and the two taglines, Logo = Assets/logo.png, None = just the art. -->
+                <Panel IsVisible="{Binding ShowTitleArea}" IsHitTestVisible="False"
+                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="52,118,0,0">
+                    <StackPanel IsVisible="{Binding ShowTextTitle}">
+                        <!-- The MU Cuto crest (the website's icon). -->
+                        <Viewbox Width="76" Height="76" HorizontalAlignment="Left" Margin="-8,0,0,0">
+                            <Canvas Width="32" Height="32">
+                                <Path Data="M16 2l11 4v9c0 7.2-4.7 12.6-11 15-6.3-2.4-11-7.8-11-15V6l11-4z"
+                                      Fill="{DynamicResource BrandAccentBrush}" />
+                                <Path Data="M16 5.2l8.4 3v6.8c0 5.6-3.5 9.9-8.4 12-4.9-2.1-8.4-6.4-8.4-12V8.2l8.4-3z"
+                                      Fill="#0F1D2C" />
+                                <Path Data="M10.5 20.5V11.5l5.5 5.2 5.5-5.2v9"
+                                      Stroke="{DynamicResource BrandAccentBrush}" StrokeThickness="2.2"
+                                      StrokeJoin="Round" StrokeLineCap="Round" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="{DynamicResource BrandServerName}"
+                                   Foreground="{DynamicResource BrandAccentBrush}"
+                                   FontFamily="{DynamicResource BrandTitleFont}"
+                                   FontSize="72" FontWeight="Bold" LetterSpacing="2"
+                                   Margin="-3,6,0,0">
+                            <TextBlock.Effect>
+                                <DropShadowEffect Color="#FF000000" BlurRadius="18" OffsetX="0" OffsetY="2" />
+                            </TextBlock.Effect>
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,2,0,0">
+                            <Border Width="44" Height="2" Background="{DynamicResource BrandGoldBrush}"
+                                    VerticalAlignment="Center" />
+                            <Panel>
+                                <TextBlock Classes="tagline first" Text="{DynamicResource BrandSubtitle}" />
+                                <TextBlock Classes="tagline second" Text="{DynamicResource BrandSlogan}" />
                             </Panel>
-                        </Button>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Image IsVisible="{Binding ShowLogo}"
+                           Source="avares://Launcher.App/Assets/logo.png"
+                           MaxHeight="150" Stretch="Uniform" />
+                </Panel>
+
+                <!-- Settings (gear), About (i), language, minimise and close: top right. -->
+                <!-- On a dark plate, as the art behind it is bright. -->
+                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0" Padding="3"
+                        Background="#A6071019" CornerRadius="8">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
                         <!-- Language: shows the code of the language it switches to (EN / VI). -->
                         <Button Classes="caption" Command="{Binding SwitchLanguageCommand}"
                                 ToolTip.Tip="{DynamicResource UiLanguageTip}">
                             <TextBlock Text="{DynamicResource UiLanguageSwitch}"
                                        Foreground="{DynamicResource BrandGoldBrush}"
-                                       FontSize="12" FontWeight="Bold" LetterSpacing="1" />
+                                       FontSize="13" FontWeight="Bold" />
                         </Button>
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" Spacing="2"
-                                HorizontalAlignment="Right" VerticalAlignment="Top"
-                                Margin="0,6,8,0">
+                        <Button Classes="caption" Command="{Binding OpenSettingsCommand}"
+                                ToolTip.Tip="{DynamicResource UiSettings}">
+                            <Path Fill="{DynamicResource BrandGoldBrush}" Width="16" Height="16" Stretch="Uniform"
+                                  Data="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87c-0.12,0.21-0.08,0.47,0.12,0.61l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+                        </Button>
+                        <Button Classes="caption" Command="{Binding OpenAboutCommand}"
+                                ToolTip.Tip="{DynamicResource UiAbout}">
+                            <Viewbox Width="17" Height="17">
+                                <Panel Width="14" Height="14">
+                                    <Ellipse Stroke="{DynamicResource BrandGoldBrush}" StrokeThickness="1.4" />
+                                    <Path Fill="{DynamicResource BrandGoldBrush}"
+                                          Data="M6.25,6 h1.5 v4.5 h-1.5 Z M6.25,3.3 h1.5 v1.5 h-1.5 Z" />
+                                </Panel>
+                            </Viewbox>
+                        </Button>
+                        <Border Width="1" Height="18" Margin="6,0" Background="{DynamicResource BrandHairlineBrush}" />
                         <Button Classes="caption" Click="OnMinimise" ToolTip.Tip="{DynamicResource UiMinimise}">
                             <Path Stroke="{DynamicResource BrandGoldBrush}" StrokeThickness="1.6"
-                                  Data="M0,0 L12,0" />
+                                  Data="M0,0 L13,0" />
                         </Button>
                         <Button Classes="caption close" Click="OnClose" ToolTip.Tip="{DynamicResource UiClose}">
                             <Path Stroke="{DynamicResource BrandGoldBrush}" StrokeThickness="1.6"
-                                  Data="M0,0 L11,11 M0,11 L11,0" />
+                                  Data="M0,0 L12,12 M0,12 L12,0" />
                         </Button>
                     </StackPanel>
-                </Panel>
+                </Border>
 
-                <!-- Row 1 is empty so the artwork shows through. -->
-
-                <!-- Bottom panel: status, progress, actions. -->
-                <Border Grid.Row="2"
-                        Background="{DynamicResource BrandPanelBrush}"
-                        BorderBrush="{DynamicResource BrandGoldBrush}"
-                        BorderThickness="0,1,0,0"
-                        Padding="28,15,28,23">
-                    <StackPanel Spacing="9">
-                        <TextBlock Text="{Binding StatusText}"
-                                   Foreground="{DynamicResource BrandTextBrush}"
-                                   TextWrapping="Wrap" />
+                <!-- Bottom row: status, progress and versions on the left, PLAY on the right. PLAY makes
+                     room for Retry when the update failed. -->
+                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Bottom" Margin="52,0,44,38">
+                    <StackPanel Grid.Column="0" Spacing="10" Margin="0,0,40,0" VerticalAlignment="Center">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Classes="status" Classes.failed="{Binding CanRetry}"
+                                       Text="{Binding StatusText}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{Binding ProgressText}"
+                                       Foreground="{DynamicResource BrandGoldBrush}"
+                                       FontSize="14" FontWeight="Bold" Margin="16,0,0,0" />
+                        </Grid>
                         <ProgressBar Minimum="0" Maximum="100"
                                      Value="{Binding ProgressValue}"
                                      IsIndeterminate="{Binding IsProgressIndeterminate}" />
-                        <Grid ColumnDefinitions="*,Auto" Margin="0,9,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="18">
+                            <TextBlock Text="{Binding VersionText}"
+                                       Foreground="{DynamicResource BrandTextDimBrush}" FontSize="12" />
                             <!-- Change the client type (native vs Wine); Linux only. -->
-                            <Button Grid.Column="0" Classes="link"
-                                    Content="{DynamicResource UiChangeClient}"
+                            <Button Classes="link" Content="{DynamicResource UiChangeClient}"
                                     Command="{Binding ChangeClientCommand}"
-                                    IsVisible="{Binding IsLinux}"
-                                    HorizontalAlignment="Left" VerticalAlignment="Center" />
-                            <StackPanel Grid.Column="1" Orientation="Horizontal"
-                                        HorizontalAlignment="Right" Spacing="12">
-                                <Button Classes="ghost" Content="{DynamicResource UiRetry}"
-                                        Command="{Binding RetryCommand}"
-                                        IsVisible="{Binding CanRetry}" />
-                                <Button Classes="play" Content="{DynamicResource UiPlay}"
-                                        Command="{Binding PlayCommand}"
-                                        IsEnabled="{Binding CanPlay}"
-                                        Width="150" />
-                            </StackPanel>
-                        </Grid>
+                                    IsVisible="{Binding IsLinux}" />
+                        </StackPanel>
                     </StackPanel>
-                </Border>
-            </Grid>
-        </Panel>
+
+                    <Panel Grid.Column="1" Width="236" Height="68">
+                        <Button Classes="play" Content="{DynamicResource UiPlay}"
+                                Command="{Binding PlayCommand}"
+                                IsEnabled="{Binding CanPlay}" IsVisible="{Binding !CanRetry}"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                        <Button Classes="play" Content="{DynamicResource UiRetry}"
+                                Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                    </Panel>
+                </Grid>
+            </Panel>
         </Border>
 
         <!-- Settings overlay: dims the window and shows the client settings panel. -->
-        <Border IsVisible="{Binding IsSettingsOpen}" Background="#CC000000">
-            <Border HorizontalAlignment="Center" VerticalAlignment="Center" Width="430"
-                    Background="{DynamicResource BrandPanelBrush}"
-                    BorderBrush="{DynamicResource BrandGoldBrush}" BorderThickness="1"
-                    CornerRadius="8" Padding="30,24">
+        <Border Classes="shade" IsVisible="{Binding IsSettingsOpen}">
+            <Border Classes="dialog" Width="480">
                 <StackPanel Spacing="18" DataContext="{Binding Settings}">
-                    <TextBlock Text="{DynamicResource UiSettings}"
-                               Foreground="{DynamicResource BrandGoldBrush}"
-                               FontSize="20" FontWeight="Bold" LetterSpacing="3"
-                               HorizontalAlignment="Center" />
+                    <TextBlock Classes="dialogTitle" Text="{DynamicResource UiSettings}" />
 
                     <StackPanel Spacing="14">
                         <Grid ColumnDefinitions="130,*" VerticalAlignment="Center">
-                            <TextBlock Grid.Column="0" Text="{DynamicResource UiResolution}"
-                                       Foreground="{DynamicResource BrandTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Classes="field" Text="{DynamicResource UiResolution}" />
                             <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
                                       ItemsSource="{Binding Resolutions}"
                                       SelectedItem="{Binding Resolution}" />
                         </Grid>
 
                         <Grid ColumnDefinitions="130,*" VerticalAlignment="Center">
-                            <TextBlock Grid.Column="0" Text="{DynamicResource UiWindowed}"
-                                       Foreground="{DynamicResource BrandTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Classes="field" Text="{DynamicResource UiWindowed}" />
                             <CheckBox Grid.Column="1" IsChecked="{Binding Windowed}" />
                         </Grid>
 
                         <Grid ColumnDefinitions="130,*,32" VerticalAlignment="Center">
-                            <TextBlock Grid.Column="0" Text="{DynamicResource UiSound}"
-                                       Foreground="{DynamicResource BrandTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Classes="field" Text="{DynamicResource UiSound}" />
                             <Slider Grid.Column="1" Minimum="{Binding MinVolume}" Maximum="{Binding MaxVolume}"
                                     TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding SoundVolume}" />
                             <TextBlock Grid.Column="2" Text="{Binding SoundVolume}"
@@ -296,8 +430,7 @@
                         </Grid>
 
                         <Grid ColumnDefinitions="130,*,32" VerticalAlignment="Center">
-                            <TextBlock Grid.Column="0" Text="{DynamicResource UiMusic}"
-                                       Foreground="{DynamicResource BrandTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Classes="field" Text="{DynamicResource UiMusic}" />
                             <Slider Grid.Column="1" Minimum="{Binding MinVolume}" Maximum="{Binding MaxVolume}"
                                     TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MusicVolume}" />
                             <TextBlock Grid.Column="2" Text="{Binding MusicVolume}"
@@ -308,7 +441,7 @@
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" Margin="0,4,0,0">
                         <Button Classes="ghost" Content="{DynamicResource UiCancel}" Command="{Binding CancelCommand}" />
-                        <Button Classes="play" Content="{DynamicResource UiSave}" Command="{Binding SaveCommand}" Width="120" />
+                        <Button Classes="play small" Content="{DynamicResource UiSave}" Command="{Binding SaveCommand}" Width="120" />
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -316,18 +449,12 @@
 
         <!-- About overlay: launcher version, then the Licenses list (texts embedded
              in the binary, so they go with every copy, self-updated ones included). -->
-        <Border IsVisible="{Binding IsAboutOpen}" Background="#CC000000">
+        <Border Classes="shade" IsVisible="{Binding IsAboutOpen}">
             <Panel DataContext="{Binding About}">
                 <Border IsVisible="{Binding !IsLicensesShown}"
-                        HorizontalAlignment="Center" VerticalAlignment="Center" Width="430"
-                        Background="{DynamicResource BrandPanelBrush}"
-                        BorderBrush="{DynamicResource BrandGoldBrush}" BorderThickness="1"
-                        CornerRadius="8" Padding="30,24">
+                        Classes="dialog" Width="480">
                     <StackPanel Spacing="18">
-                        <TextBlock Text="{DynamicResource UiAbout}"
-                                   Foreground="{DynamicResource BrandGoldBrush}"
-                                   FontSize="20" FontWeight="Bold" LetterSpacing="3"
-                                   HorizontalAlignment="Center" />
+                        <TextBlock Classes="dialogTitle" Text="{DynamicResource UiAbout}" />
                         <StackPanel Spacing="4">
                             <TextBlock Text="{DynamicResource BrandServerName}"
                                        Foreground="{DynamicResource BrandTextBrush}"
@@ -347,18 +474,12 @@
                 </Border>
 
                 <Border IsVisible="{Binding IsLicensesShown}"
-                        HorizontalAlignment="Center" VerticalAlignment="Center" Width="640"
-                        Background="{DynamicResource BrandPanelBrush}"
-                        BorderBrush="{DynamicResource BrandGoldBrush}" BorderThickness="1"
-                        CornerRadius="8" Padding="30,20">
+                        Classes="dialog" Width="760">
                     <StackPanel Spacing="14">
-                        <TextBlock Text="{DynamicResource UiLicenses}"
-                                   Foreground="{DynamicResource BrandGoldBrush}"
-                                   FontSize="20" FontWeight="Bold" LetterSpacing="3"
-                                   HorizontalAlignment="Center" />
+                        <TextBlock Classes="dialogTitle" Text="{DynamicResource UiLicenses}" />
                         <!-- One item per paragraph; the virtualizing panel lays out only
                              what is on screen. -->
-                        <ItemsControl ItemsSource="{Binding Paragraphs}" Height="290">
+                        <ItemsControl ItemsSource="{Binding Paragraphs}" Height="360">
                             <ItemsControl.Template>
                                 <ControlTemplate>
                                     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -389,16 +510,10 @@
              Windows client via Wine. Shown before the update runs on first launch, and
              re-openable via the bottom-left button. The choice is saved to
              launcher.local.json and selects which manifest the updater fetches. -->
-        <Border IsVisible="{Binding IsClientChoiceOpen}" Background="#CC000000">
-            <Border HorizontalAlignment="Center" VerticalAlignment="Center" Width="470"
-                    Background="{DynamicResource BrandPanelBrush}"
-                    BorderBrush="{DynamicResource BrandGoldBrush}" BorderThickness="1"
-                    CornerRadius="8" Padding="30,26">
+        <Border Classes="shade" IsVisible="{Binding IsClientChoiceOpen}">
+            <Border Classes="dialog" Width="540">
                 <StackPanel Spacing="18">
-                    <TextBlock Text="{DynamicResource UiClientChoiceTitle}"
-                               Foreground="{DynamicResource BrandGoldBrush}"
-                               FontSize="20" FontWeight="Bold" LetterSpacing="3"
-                               HorizontalAlignment="Center" />
+                    <TextBlock Classes="dialogTitle" Text="{DynamicResource UiClientChoiceTitle}" />
                     <TextBlock Text="{DynamicResource UiClientChoiceIntro}"
                                Foreground="{DynamicResource BrandTextDimBrush}"
                                TextWrapping="Wrap" TextAlignment="Center" />
@@ -440,7 +555,7 @@
              art - whatever image is dropped into Assets/ can never cover it.
              Non-interactive so it doesn't block dragging or the caption buttons. -->
         <Border CornerRadius="{DynamicResource WindowCornerRadius}"
-                BorderBrush="{DynamicResource BrandGoldBrush}"
+                BorderBrush="{DynamicResource BrandHairlineBrush}"
                 BorderThickness="{DynamicResource WindowBorderThickness}"
                 IsHitTestVisible="False" />
     </Panel>

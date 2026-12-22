@@ -36,8 +36,8 @@ To płaska lista wartości z komentarzami:
 | Klucz | Co kontroluje |
 |-----|------------------|
 | `BrandServerName` | Tytuł okna i duży nagłówek. Wpisz **WIELKIMI LITERAMI** dla stylizowanego wyglądu. |
-| `BrandSubtitle` | Mały napis pod tytułem (np. `LAUNCHER`). |
-| `WindowWidth` / `WindowHeight` | Rozmiar okna w pikselach logicznych (system skaluje wg DPI). Domyślnie `760 × 475`. |
+| `BrandSubtitle` / `BrandSlogan` | Dwa małe napisy pod tytułem, pokazywane na zmianę (w `Strings.<język>.axaml`). |
+| `WindowWidth` / `WindowHeight` | Rozmiar okna w pikselach logicznych (system skaluje wg DPI). Domyślnie `960 × 600`. |
 | `BackgroundOffsetY` | Pionowe przesunięcie grafiki tła (px logiczne). Ujemne podnosi ją w górę — przydatne, by wypchnąć wyśrodkowany watermark nad dolny panel. `0` = wyśrodkowane. |
 | `WindowCornerRadius` | Zaokrąglenie złotej ramki okna. `0` = kanciaste rogi. |
 | `WindowBorderThickness` | Grubość złotej ramki wokół okna. |
@@ -87,7 +87,7 @@ budowania.
 
 - Obraz rysowany jest `UniformToFill`: pokrywa całe okno i jest przycinany od
   środka, więc to, co ważne, powinno być blisko środka.
-- Dopasuj proporcję okna (domyślnie `760 × 475` ≈ 16∶10), aby uniknąć mocnego
+- Dopasuj proporcję okna (domyślnie `960 × 600` ≈ 16∶10), aby uniknąć mocnego
   przycięcia.
 - Tytuł leży na ciemnym przyciemnieniu (scrim) u góry, więc gęsta grafika tam
   jest OK.

@@ -8,11 +8,18 @@
          Branding/Strings.<language>.axaml, which App.SetLanguage swaps at runtime. -->
 
     <Application.Styles>
-        <FluentTheme />
+        <!-- Gold instead of Fluent's blue for sliders, check boxes and lists. -->
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Dark" Accent="#FFD9B65C" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
     </Application.Styles>
 
     <Application.Resources>
         <ResourceDictionary>
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FF1A1408" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FF1A1408" />
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Launcher.App/Branding/Branding.axaml" />
                 <ResourceInclude Source="avares://Launcher.App/Branding/Strings.vi.axaml" />

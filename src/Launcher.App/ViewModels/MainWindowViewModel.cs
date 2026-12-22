@@ -26,6 +26,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     private readonly Action _closeWindow;
     private readonly Action _restart;
     private readonly Action<string> _applyLanguage;
+    private readonly string _launcherVersion;
     private readonly CancellationTokenSource _cancellation = new();
 
     private ClientUpdater? _updater;
@@ -39,6 +40,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     private bool _isProgressIndeterminate = true;
     private bool _canPlay;
     private bool _canRetry;
+    private string? _gameVersion;
     private bool _isSettingsOpen;
     private bool _isAboutOpen;
     private bool _isClientChoiceOpen;
@@ -51,7 +53,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     /// <param name="isWindows">True on Windows, where there is no client choice.</param>
     /// <param name="selfUpdater">Checks for and installs a newer launcher before the client update.</param>
     /// <param name="clientConfig">The client's config.ini, edited by the settings panel.</param>
-    /// <param name="launcherVersion">Launcher version shown in the About panel.</param>
+    /// <param name="launcherVersion">Launcher version shown under the progress bar and in the About panel.</param>
     /// <param name="closeWindow">Closes the launcher after the client starts.</param>
     /// <param name="language">The UI language the launcher starts in.</param>
     /// <param name="applyLanguage">Shows the UI in another language and keeps the choice.</param>
@@ -79,6 +81,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         _restart = restart;
         _language = LauncherLanguage.Normalize(language);
         _applyLanguage = applyLanguage;
+        _launcherVersion = launcherVersion;
         SwitchLanguageCommand = new RelayCommand(SwitchLanguage);
         PlayCommand = new RelayCommand(Play, () => CanPlay);
         RetryCommand = new RelayCommand(() => _ = RunUpdateAsync(), () => CanRetry);
@@ -184,14 +187,45 @@ public sealed class MainWindowViewModel : ViewModelBase
     public double ProgressValue
     {
         get => _progressValue;
-        private set => SetField(ref _progressValue, value);
+        private set
+        {
+            if (SetField(ref _progressValue, value))
+            {
+                OnPropertyChanged(nameof(ProgressText));
+            }
+        }
     }
 
     /// <summary>True while the total work is unknown (checking, cleaning up): the bar animates instead.</summary>
     public bool IsProgressIndeterminate
     {
         get => _isProgressIndeterminate;
-        private set => SetField(ref _isProgressIndeterminate, value);
+        private set
+        {
+            if (SetField(ref _isProgressIndeterminate, value))
+            {
+                OnPropertyChanged(nameof(ProgressText));
+            }
+        }
+    }
+
+    /// <summary>The progress in percent, empty while the total work is unknown or the update failed.</summary>
+    public string ProgressText => IsProgressIndeterminate || CanRetry
+        ? string.Empty
+        : string.Create(CultureInfo.CurrentCulture, $"{Math.Floor(ProgressValue):0}%");
+
+    /// <summary>
+    /// The versions under the progress bar: the launcher's, and the game's once the update server was reached.
+    /// </summary>
+    public string VersionText
+    {
+        get
+        {
+            var launcher = Format("UiLauncherVersion", "Launcher {0}", _launcherVersion);
+            return _gameVersion is null
+                ? launcher
+                : Format("UiGameVersion", "Game {0}", _gameVersion) + "  ·  " + launcher;
+        }
     }
 
     /// <summary>Whether PLAY is enabled; changes refresh <see cref="PlayCommand"/>.</summary>
@@ -216,6 +250,7 @@ public sealed class MainWindowViewModel : ViewModelBase
             if (SetField(ref _canRetry, value))
             {
                 RetryCommand.RaiseCanExecuteChanged();
+                OnPropertyChanged(nameof(ProgressText));
             }
         }
     }
@@ -317,6 +352,8 @@ public sealed class MainWindowViewModel : ViewModelBase
             // fires after that.
             var result = await _updater!.UpdateAsync(progress, _cancellation.Token);
             _clientConfig.ApplyAfterUpdate();
+            _gameVersion = result.Version;
+            OnPropertyChanged(nameof(VersionText));
             IsProgressIndeterminate = false;
             ProgressValue = 100;
             SetStatus(() => result.WasUpToDate
@@ -443,6 +480,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         _language = LauncherLanguage.Other(_language);
         _applyLanguage(_language);
         StatusText = _status();
+        OnPropertyChanged(nameof(VersionText));
     }
 
     /// <summary>Reads a UI string from the language resources, falling back to English.</summary>

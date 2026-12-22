@@ -155,6 +155,8 @@ partial class Program
     static readonly (string File, string UsedBy)[] Extras =
     [
         ("Inter-OFL.txt", "Inter font (inside Avalonia.Fonts.Inter)"),
+        ("SpectralSC-OFL.txt", "Spectral SC font (Assets/Fonts)"),
+        ("BeVietnamPro-OFL.txt", "Be Vietnam Pro font (Assets/Fonts)"),
     ];
 
     const string MitBody = """
