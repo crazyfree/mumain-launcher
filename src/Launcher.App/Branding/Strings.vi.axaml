@@ -8,14 +8,15 @@
       UiLanguageSwitch is the button's label: the code of the language it switches to.
     -->
 
-    <x:String x:Key="BrandSubtitle">TRÌNH KHỞI CHẠY</x:String>
+    <x:String x:Key="BrandSubtitle">MÁY CHỦ MU ONLINE · SEASON 6</x:String>
+    <x:String x:Key="BrandSlogan">MIỄN PHÍ VĨNH VIỄN, ĐỘ KHÓ VÃI Ó</x:String>
     <x:String x:Key="UiLanguageSwitch">EN</x:String>
     <x:String x:Key="UiLanguageTip">Switch to English</x:String>
     <x:String x:Key="UiPlay">VÀO GAME</x:String>
     <x:String x:Key="UiRetry">Thử lại</x:String>
     <x:String x:Key="UiStarting">Đang khởi động…</x:String>
     <x:String x:Key="UiCheckingUpdates">Đang kiểm tra cập nhật…</x:String>
-    <x:String x:Key="UiUpdatingLauncher">Đang cập nhật trình khởi chạy…</x:String>
+    <x:String x:Key="UiUpdatingLauncher">Đang cập nhật launcher…</x:String>
     <x:String x:Key="UiContactingServer">Đang kết nối máy chủ cập nhật…</x:String>
     <x:String x:Key="UiCheckingFiles">Đang kiểm tra tệp… {0}/{1}</x:String>
     <x:String x:Key="UiDownloading">Đang tải {0}/{1}  ({2} / {3})</x:String>
@@ -36,11 +37,13 @@
     <x:String x:Key="UiSave">Lưu</x:String>
     <x:String x:Key="UiCancel">Hủy</x:String>
     <x:String x:Key="UiAbout">Giới thiệu</x:String>
+    <x:String x:Key="UiGameVersion">Phiên bản game {0}</x:String>
+    <x:String x:Key="UiLauncherVersion">Launcher {0}</x:String>
     <x:String x:Key="UiVersion">Phiên bản</x:String>
     <x:String x:Key="UiLicenses">Giấy phép</x:String>
     <x:String x:Key="UiChangeClient">Phiên bản game…</x:String>
     <x:String x:Key="UiClientChoiceTitle">CHỌN PHIÊN BẢN GAME</x:String>
-    <x:String x:Key="UiClientChoiceIntro">Chọn cách chạy game trên Linux. Bạn có thể đổi lại sau trong trình khởi chạy.</x:String>
+    <x:String x:Key="UiClientChoiceIntro">Chọn cách chạy game trên Linux. Bạn có thể đổi lại sau trong launcher.</x:String>
     <x:String x:Key="UiClientNative">Linux gốc  (khuyên dùng)</x:String>
     <x:String x:Key="UiClientNativeDesc">Chạy bản dành cho Linux — nhanh hơn, không cần Wine. Cần libturbojpeg0, libglu1-mesa và libglvnd0.</x:String>
     <x:String x:Key="UiClientWine">Bản Windows qua Wine</x:String>

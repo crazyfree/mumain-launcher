@@ -8,7 +8,8 @@
       UiLanguageSwitch is the button's label: the code of the language it switches to.
     -->
 
-    <x:String x:Key="BrandSubtitle">LAUNCHER</x:String>
+    <x:String x:Key="BrandSubtitle">MU ONLINE SERVER · SEASON 6</x:String>
+    <x:String x:Key="BrandSlogan">FREE FOREVER, INSANELY HARD</x:String>
     <x:String x:Key="UiLanguageSwitch">VI</x:String>
     <x:String x:Key="UiLanguageTip">Chuyển sang tiếng Việt</x:String>
     <x:String x:Key="UiPlay">PLAY</x:String>
@@ -36,6 +37,8 @@
     <x:String x:Key="UiSave">Save</x:String>
     <x:String x:Key="UiCancel">Cancel</x:String>
     <x:String x:Key="UiAbout">About</x:String>
+    <x:String x:Key="UiGameVersion">Game {0}</x:String>
+    <x:String x:Key="UiLauncherVersion">Launcher {0}</x:String>
     <x:String x:Key="UiVersion">Version</x:String>
     <x:String x:Key="UiLicenses">Licenses</x:String>
     <x:String x:Key="UiChangeClient">Client version…</x:String>

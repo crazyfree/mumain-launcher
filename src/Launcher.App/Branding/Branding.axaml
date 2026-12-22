@@ -11,7 +11,7 @@
 
     <!-- Window text -->
     <!-- Server name shown as the title. Enter it UPPERCASE for the styled look.
-         The subtitle under it (BrandSubtitle) is translated, in Strings.<language>.axaml. -->
+         The two lines under it (BrandSubtitle, BrandSlogan) are translated, in Strings.<language>.axaml. -->
     <x:String x:Key="BrandServerName">MU CUTO</x:String>
 
     <!-- What shows at the top of the window:
@@ -25,17 +25,17 @@
          one file per language; the player switches between them in the launcher. -->
 
     <!-- Window size (logical pixels; the OS scales for DPI) -->
-    <x:Double x:Key="WindowWidth">760</x:Double>
-    <x:Double x:Key="WindowHeight">475</x:Double>
+    <x:Double x:Key="WindowWidth">960</x:Double>
+    <x:Double x:Key="WindowHeight">600</x:Double>
 
     <!-- Vertical nudge of the background image, in logical pixels. Negative moves
          the artwork up (e.g. to lift a centred watermark above the bottom panel).
          0 = centred. Tune this after swapping Assets/background.jpg. -->
-    <x:Double x:Key="BackgroundOffsetY">-40</x:Double>
+    <x:Double x:Key="BackgroundOffsetY">0</x:Double>
 
     <!-- Window frame (borderless window with our own gold frame) -->
-    <CornerRadius x:Key="WindowCornerRadius">0</CornerRadius>   <!-- 0 = square corners -->
-    <Thickness x:Key="WindowBorderThickness">2</Thickness>     <!-- gold frame width -->
+    <CornerRadius x:Key="WindowCornerRadius">10</CornerRadius>   <!-- 0 = square corners -->
+    <Thickness x:Key="WindowBorderThickness">1</Thickness>     <!-- gold frame width -->
     <!-- BrandGoldBrush (below) is the frame colour. -->
 
 
@@ -47,30 +47,55 @@
     <Color x:Key="BrandTextColor">#FFE0E0E0</Color>          <!-- status text -->
     <Color x:Key="BrandTextDimColor">#FFB4AA8C</Color>       <!-- subtitle -->
     <Color x:Key="BrandButtonTextColor">#FF1A1408</Color>    <!-- text on the gold PLAY button -->
-    <Color x:Key="BrandPanelColor">#F20D1722</Color>         <!-- bottom panel (0.95 opacity; hides art behind it) -->
+    <Color x:Key="BrandPanelColor">#FF0D1722</Color>         <!-- dialogs (settings, about, ...) -->
     <Color x:Key="BrandWindowColor">#FF0B1420</Color>        <!-- behind the background image -->
-    <Color x:Key="BrandArtDimColor">#40000000</Color>        <!-- overall dim over the art (0x40 = ~25%); #00000000 = none -->
+    <Color x:Key="BrandArtDimColor">#00000000</Color>        <!-- overall dim over the art (0x40 = ~25%); #00000000 = none -->
+    <Color x:Key="BrandErrorColor">#FFFF9C8A</Color>         <!-- status text when the update failed -->
 
     <!-- Brushes derived from the colours above (usually no need to edit) -->
     <SolidColorBrush x:Key="BrandGoldBrush" Color="{StaticResource BrandGoldColor}" />
     <SolidColorBrush x:Key="BrandGoldHighlightBrush" Color="{StaticResource BrandGoldHighlightColor}" />
     <SolidColorBrush x:Key="BrandTextBrush" Color="{StaticResource BrandTextColor}" />
     <SolidColorBrush x:Key="BrandTextDimBrush" Color="{StaticResource BrandTextDimColor}" />
+    <SolidColorBrush x:Key="BrandErrorBrush" Color="{StaticResource BrandErrorColor}" />
+    <SolidColorBrush x:Key="BrandHairlineBrush" Color="{StaticResource BrandGoldColor}" Opacity="0.35" />
     <SolidColorBrush x:Key="BrandButtonTextBrush" Color="{StaticResource BrandButtonTextColor}" />
     <SolidColorBrush x:Key="BrandPanelBrush" Color="{StaticResource BrandPanelColor}" />
     <SolidColorBrush x:Key="BrandWindowBrush" Color="{StaticResource BrandWindowColor}" />
     <SolidColorBrush x:Key="BrandArtDimBrush" Color="{StaticResource BrandArtDimColor}" />
 
-    <!-- Gold gradient used by the PLAY button and the progress bar. -->
-    <LinearGradientBrush x:Key="BrandAccentBrush" StartPoint="0%,0%" EndPoint="100%,100%">
-        <GradientStop Offset="0" Color="{StaticResource BrandGoldColor}" />
+    <!-- Gold gradient of the PLAY button, the title and the crest, and its hover version. -->
+    <LinearGradientBrush x:Key="BrandAccentBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="{StaticResource BrandGoldHighlightColor}" />
+        <GradientStop Offset="0.45" Color="{StaticResource BrandGoldColor}" />
         <GradientStop Offset="1" Color="{StaticResource BrandGoldDarkColor}" />
     </LinearGradientBrush>
-
-    <!-- Dark scrim behind the title so it stays readable over any background. -->
-    <LinearGradientBrush x:Key="BrandTitleScrimBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Offset="0" Color="#CC000000" />
-        <GradientStop Offset="1" Color="#00000000" />
+    <LinearGradientBrush x:Key="BrandAccentHoverBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#FFFFF3C9" />
+        <GradientStop Offset="0.5" Color="{StaticResource BrandGoldHighlightColor}" />
+        <GradientStop Offset="1" Color="{StaticResource BrandGoldColor}" />
     </LinearGradientBrush>
+    <!-- The progress bar's fill, left to right. -->
+    <LinearGradientBrush x:Key="BrandProgressBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Offset="0" Color="{StaticResource BrandGoldDarkColor}" />
+        <GradientStop Offset="1" Color="{StaticResource BrandGoldHighlightColor}" />
+    </LinearGradientBrush>
+
+    <!-- Shades over the art that keep the text readable: from the left behind the title,
+         from the bottom behind the status line and PLAY. -->
+    <LinearGradientBrush x:Key="BrandLeftScrimBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Offset="0" Color="#D9071019" />
+        <GradientStop Offset="0.35" Color="#80071019" />
+        <GradientStop Offset="0.6" Color="#00071019" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrandBottomScrimBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#00071019" />
+        <GradientStop Offset="0.45" Color="#C8071019" />
+        <GradientStop Offset="1" Color="#F5071019" />
+    </LinearGradientBrush>
+
+    <!-- Fonts (Assets/Fonts), the ones of the MU Cuto website; both have the Vietnamese letters. -->
+    <FontFamily x:Key="BrandTitleFont">avares://Launcher.App/Assets/Fonts#Spectral SC</FontFamily>
+    <FontFamily x:Key="BrandTextFont">avares://Launcher.App/Assets/Fonts#Be Vietnam Pro</FontFamily>
 
 </ResourceDictionary>
