@@ -78,7 +78,8 @@ public partial class App : Application
             clientDirectory,
             executableToMark: !isWindows && profile.ExecutableName == LauncherConfig.NativeLinuxClientExecutableName
                 ? profile.ExecutableName
-                : null);
+                : null,
+            isClientRunning: () => RunningClientProbe.IsRunning(Path.Combine(clientDirectory, profile.ExecutableName)));
         Func<ClientProfile, ClientLauncher> launcherFactory = profile =>
             new ClientLauncher(clientDirectory, profile.ExecutableName);
         IClientModeStore clientModeStore = new LinuxClientModeStore(clientDirectory);

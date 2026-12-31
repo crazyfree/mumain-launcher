@@ -26,6 +26,11 @@
     <x:String x:Key="UiUpToDate">Up to date — ready to play.</x:String>
     <x:String x:Key="UiUpdated">Updated to {0} — ready to play.</x:String>
     <x:String x:Key="UiUpdateError">Could not update. Check your connection and try again.</x:String>
+    <x:String x:Key="UiWaitingForGame">Waiting for the game to close…</x:String>
+    <x:String x:Key="UiCloseGameTitle">CLOSE THE GAME TO UPDATE</x:String>
+    <x:String x:Key="UiCloseGameText">A new update is ready, but the game is still open. Please close all game windows. The update then starts by itself.</x:String>
+    <x:String x:Key="UiCloseGameHint">No game window in sight? Open Task Manager (Ctrl + Shift + Esc) and end Main.exe.</x:String>
+    <x:String x:Key="UiCloseLauncher">Later, close the launcher</x:String>
     <x:String x:Key="UiLaunchError">Could not start the client. On Linux, is Wine installed?</x:String>
     <x:String x:Key="UiMinimise">Minimise</x:String>
     <x:String x:Key="UiClose">Close</x:String>

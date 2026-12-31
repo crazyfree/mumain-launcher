@@ -26,6 +26,11 @@
     <x:String x:Key="UiUpToDate">Đã là bản mới nhất — sẵn sàng vào game.</x:String>
     <x:String x:Key="UiUpdated">Đã cập nhật lên {0} — sẵn sàng vào game.</x:String>
     <x:String x:Key="UiUpdateError">Không cập nhật được. Hãy kiểm tra kết nối mạng và thử lại.</x:String>
+    <x:String x:Key="UiWaitingForGame">Đang chờ bạn đóng game…</x:String>
+    <x:String x:Key="UiCloseGameTitle">HÃY ĐÓNG GAME ĐỂ CẬP NHẬT</x:String>
+    <x:String x:Key="UiCloseGameText">Có bản cập nhật mới, nhưng game vẫn đang mở. Hãy đóng tất cả cửa sổ game. Launcher sẽ tự động cập nhật ngay sau đó.</x:String>
+    <x:String x:Key="UiCloseGameHint">Không thấy cửa sổ game nào? Mở Task Manager (Ctrl + Shift + Esc) và tắt Main.exe.</x:String>
+    <x:String x:Key="UiCloseLauncher">Để sau, đóng launcher</x:String>
     <x:String x:Key="UiLaunchError">Không mở được game. Trên Linux, bạn đã cài Wine chưa?</x:String>
     <x:String x:Key="UiMinimise">Thu nhỏ</x:String>
     <x:String x:Key="UiClose">Đóng</x:String>

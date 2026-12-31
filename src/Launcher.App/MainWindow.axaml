@@ -155,7 +155,7 @@
             <Setter Property="Background" Value="#99C0392B" />
         </Style>
 
-        <!-- Dialogs over the window (settings, about, licenses, client choice). -->
+        <!-- Dialogs over the window (settings, about, licenses, client choice, close the game). -->
         <Style Selector="Border.shade">
             <Setter Property="Background" Value="#C0050B12" />
             <Setter Property="CornerRadius" Value="{DynamicResource WindowCornerRadius}" />
@@ -546,6 +546,26 @@
                     <Button Classes="ghost" Content="{DynamicResource UiCancel}"
                             Command="{Binding CancelClientChoiceCommand}"
                             IsVisible="{Binding CanCancelClientChoice}"
+                            HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- "Close the game" overlay: an update is waiting, but the game is open. Closes by itself
+             and the update goes on once every game window is closed. -->
+        <Border Classes="shade" IsVisible="{Binding IsCloseGameOpen}">
+            <Border Classes="dialog" Width="540">
+                <StackPanel Spacing="18">
+                    <TextBlock Classes="dialogTitle" Text="{DynamicResource UiCloseGameTitle}" />
+                    <TextBlock Text="{DynamicResource UiCloseGameText}"
+                               Foreground="{DynamicResource BrandTextBrush}" FontSize="15"
+                               TextWrapping="Wrap" TextAlignment="Center" />
+                    <ProgressBar IsIndeterminate="{Binding IsCloseGameOpen}" />
+                    <TextBlock Text="{DynamicResource UiCloseGameHint}"
+                               Foreground="{DynamicResource BrandTextDimBrush}" FontSize="12"
+                               TextWrapping="Wrap" TextAlignment="Center" />
+                    <Button Classes="ghost" Content="{DynamicResource UiCloseLauncher}"
+                            Command="{Binding CloseLauncherCommand}"
                             HorizontalAlignment="Center" />
                 </StackPanel>
             </Border>

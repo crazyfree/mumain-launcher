@@ -17,6 +17,9 @@ namespace Launcher.App.ViewModels;
     Justification = "The view model lives as long as the process. Disposing the token source on close could break an update still finishing, for a few bytes freed at exit anyway.")]
 public sealed class MainWindowViewModel : ViewModelBase
 {
+    /// <summary>How often the "close the game" popup checks whether the game is closed.</summary>
+    private static readonly TimeSpan ClientClosedPollInterval = TimeSpan.FromSeconds(1);
+
     private readonly Func<ClientProfile, ClientUpdater> _updaterFactory;
     private readonly Func<ClientProfile, ClientLauncher> _launcherFactory;
     private readonly IClientModeStore _clientModeStore;
@@ -45,6 +48,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     private bool _isAboutOpen;
     private bool _isClientChoiceOpen;
     private bool _canCancelClientChoice;
+    private bool _isCloseGameOpen;
 
     /// <summary>Wires the window to the launcher services built in App.axaml.cs.</summary>
     /// <param name="updaterFactory">Builds the client updater for the resolved client profile.</param>
@@ -93,6 +97,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         ChooseWineCommand = new RelayCommand(() => OnClientChosen(ClientMode.Wine));
         ChangeClientCommand = new RelayCommand(OpenClientChoice);
         CancelClientChoiceCommand = new RelayCommand(CancelClientChoice);
+        CloseLauncherCommand = new RelayCommand(closeWindow);
     }
 
     /// <summary>Starts the client and closes the launcher; enabled once the update succeeded.</summary>
@@ -122,6 +127,9 @@ public sealed class MainWindowViewModel : ViewModelBase
     /// <summary>Closes the chooser without changing the client (only when changing, not on first run).</summary>
     public RelayCommand CancelClientChoiceCommand { get; }
 
+    /// <summary>Closes the launcher from the "close the game" popup, leaving the update for later.</summary>
+    public RelayCommand CloseLauncherCommand { get; }
+
     /// <summary>Model of the settings panel.</summary>
     public SettingsViewModel Settings { get; }
 
@@ -147,6 +155,13 @@ public sealed class MainWindowViewModel : ViewModelBase
     {
         get => _isClientChoiceOpen;
         private set => SetField(ref _isClientChoiceOpen, value);
+    }
+
+    /// <summary>Whether the popup asking to close every game window before the update is showing.</summary>
+    public bool IsCloseGameOpen
+    {
+        get => _isCloseGameOpen;
+        private set => SetField(ref _isCloseGameOpen, value);
     }
 
     /// <summary>
@@ -348,9 +363,7 @@ public sealed class MainWindowViewModel : ViewModelBase
                 return;
             }
 
-            // Non-null: StartAsync provisions before the first update, and Retry only
-            // fires after that.
-            var result = await _updater!.UpdateAsync(progress, _cancellation.Token);
+            var result = await UpdateClientAsync(progress);
             _clientConfig.ApplyAfterUpdate();
             _gameVersion = result.Version;
             OnPropertyChanged(nameof(VersionText));
@@ -373,9 +386,57 @@ public sealed class MainWindowViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Updates the client. While the game is open its files can't be replaced: a popup asks the
+    /// player to close every game window, and the update goes on by itself once they did.
+    /// </summary>
+    private async Task<UpdateResult> UpdateClientAsync(IProgress<UpdateProgress> progress)
+    {
+        // Non-null: StartAsync provisions before the first update, and Retry only
+        // fires after that.
+        var updater = _updater!;
+        while (true)
+        {
+            try
+            {
+                return await updater.UpdateAsync(progress, _cancellation.Token);
+            }
+            catch (ClientRunningException)
+            {
+                await WaitForClientToCloseAsync(updater);
+            }
+        }
+    }
+
+    /// <summary>Shows the "close the game" popup until no game window is open.</summary>
+    private async Task WaitForClientToCloseAsync(ClientUpdater updater)
+    {
+        IsProgressIndeterminate = true;
+        SetStatus(() => Text("UiWaitingForGame", "Waiting for the game to close…"));
+        IsCloseGameOpen = true;
+        try
+        {
+            do
+            {
+                await Task.Delay(ClientClosedPollInterval, _cancellation.Token);
+            }
+            while (updater.IsClientRunning);
+        }
+        finally
+        {
+            IsCloseGameOpen = false;
+        }
+    }
+
     /// <summary>Turns updater progress into the status line and progress bar.</summary>
     private void OnProgress(UpdateProgress progress)
     {
+        if (IsCloseGameOpen)
+        {
+            // A late report of the update that stopped for the open game.
+            return;
+        }
+
         switch (progress.Phase)
         {
             case UpdatePhase.FetchingManifest:

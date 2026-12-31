@@ -38,6 +38,9 @@ The **i icon** next to the gear shows the launcher version and, under
 Double-click `MumainLauncher.exe`. When the update finishes, click **PLAY**; the
 client starts directly.
 
+Close all game windows before updating. If an update is waiting while the game is
+open, the launcher asks you to close it and continues by itself once you have.
+
 If Windows SmartScreen warns about an unrecognised app, choose *More info →
 Run anyway* (the launcher isn't code-signed).
 
