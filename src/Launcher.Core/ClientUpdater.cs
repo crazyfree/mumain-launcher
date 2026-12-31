@@ -18,6 +18,7 @@ public sealed class ClientUpdater
     private readonly IPatchSource _source;
     private readonly string _clientDirectory;
     private readonly string? _executableToMark;
+    private readonly Func<bool> _isClientRunning;
 
     /// <param name="source">Where the manifest and the client files come from.</param>
     /// <param name="clientDirectory">Root of the client installation to update.</param>
@@ -26,25 +27,57 @@ public sealed class ClientUpdater
     /// update, for the native Linux client whose downloaded <c>Main</c> ELF would
     /// otherwise land without the exec bit. Null (Windows / Wine) skips this.
     /// </param>
-    public ClientUpdater(IPatchSource source, string clientDirectory, string? executableToMark = null)
+    /// <param name="isClientRunning">
+    /// Tells whether the game is open (<see cref="RunningClientProbe"/>), which blocks replacing
+    /// its files. Null skips the check.
+    /// </param>
+    public ClientUpdater(IPatchSource source, string clientDirectory, string? executableToMark = null, Func<bool>? isClientRunning = null)
     {
         _source = source;
         _clientDirectory = clientDirectory;
         _executableToMark = executableToMark;
+        _isClientRunning = isClientRunning ?? (() => false);
     }
+
+    /// <summary>Whether the game is open right now.</summary>
+    public bool IsClientRunning => _isClientRunning();
 
     /// <summary>Runs one full update of the client directory.</summary>
     /// <param name="progress">Receives phase and counter updates for the UI; optional.</param>
     /// <param name="cancellationToken">Stops the update, e.g. when the window closes.</param>
     /// <returns>The applied version and how many files were downloaded and removed.</returns>
-    /// <exception cref="UpdateException">The manifest or a file could not be fetched or verified.</exception>
+    /// <exception cref="UpdateException">The manifest or a file could not be fetched, verified or written.</exception>
+    /// <exception cref="ClientRunningException">
+    /// There are files to replace, but the game is open. Not raised when the client is up to
+    /// date, so a player can still open another game window.
+    /// </exception>
     public async Task<UpdateResult> UpdateAsync(IProgress<UpdateProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         progress?.Report(new UpdateProgress(UpdatePhase.FetchingManifest, null, 0, 0, 0, 0));
         var manifest = await _source.GetManifestAsync(cancellationToken);
 
+        try
+        {
+            return await ApplyAsync(manifest, progress, cancellationToken);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The game can also be opened after the check, in the middle of the download.
+            throw IsClientRunning
+                ? new ClientRunningException(ex)
+                : new UpdateException("Could not write the client files.", ex);
+        }
+    }
+
+    /// <summary>Brings the client directory to <paramref name="manifest"/>.</summary>
+    private async Task<UpdateResult> ApplyAsync(Manifest manifest, IProgress<UpdateProgress>? progress, CancellationToken cancellationToken)
+    {
         var cache = LocalManifestCache.Load(_clientDirectory);
         var plan = await BuildPlanAsync(manifest, cache, progress, cancellationToken);
+        if (plan.FilesToDownload.Count > 0 && IsClientRunning)
+        {
+            throw new ClientRunningException();
+        }
 
         await DownloadAsync(plan, cache, progress, cancellationToken);
         var removedCount = RemoveObsoleteFiles(manifest, cache, progress, cancellationToken);

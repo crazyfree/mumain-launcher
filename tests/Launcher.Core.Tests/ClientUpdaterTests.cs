@@ -66,6 +66,48 @@ public sealed class ClientUpdaterTests : IDisposable
     }
 
     [Fact]
+    public async Task UpdateAsync_ChangesNothingWhileTheGameRuns()
+    {
+        WriteLocal(new() { ["main.exe"] = Bytes("v1 client") });
+        var source = new FakePatchSource(new() { ["main.exe"] = Bytes("v2 client") });
+        var running = true;
+        var updater = new ClientUpdater(source, _clientDir, isClientRunning: () => running);
+
+        await Assert.ThrowsAsync<ClientRunningException>(() => updater.UpdateAsync());
+        Assert.Equal(0, source.OpenCount);
+        Assert.Equal("v1 client", File.ReadAllText(Path.Combine(_clientDir, "main.exe")));
+
+        running = false;
+        await updater.UpdateAsync();
+        Assert.Equal("v2 client", File.ReadAllText(Path.Combine(_clientDir, "main.exe")));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_AllowsARunningGameWhenAlreadyUpToDate()
+    {
+        var files = new Dictionary<string, byte[]> { ["main.exe"] = Bytes("the client") };
+        WriteLocal(files);
+
+        var result = await new ClientUpdater(new FakePatchSource(files), _clientDir, isClientRunning: () => true).UpdateAsync();
+
+        Assert.True(result.WasUpToDate);
+    }
+
+    [Theory]
+    [InlineData(true, typeof(ClientRunningException))]
+    [InlineData(false, typeof(UpdateException))]
+    public async Task UpdateAsync_ReportsAFileThatCannotBeReplaced(bool gameOpenedMeanwhile, Type expected)
+    {
+        // A folder in the file's place makes the final move fail, like a file in use does.
+        Directory.CreateDirectory(Path.Combine(_clientDir, "main.exe"));
+        var source = new FakePatchSource(new() { ["main.exe"] = Bytes("the client") });
+        var checks = 0;
+        var updater = new ClientUpdater(source, _clientDir, isClientRunning: () => checks++ > 0 && gameOpenedMeanwhile);
+
+        await Assert.ThrowsAsync(expected, () => updater.UpdateAsync());
+    }
+
+    [Fact]
     public async Task UpdateAsync_ThrowsOnHashMismatch()
     {
         var source = new FakePatchSource(new() { ["main.exe"] = Bytes("the client") });
